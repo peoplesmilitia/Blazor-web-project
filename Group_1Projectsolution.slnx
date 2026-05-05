@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Group_1.BlazorApp/Group_1.BlazorApp.csproj" />
+  <Project Path="Group_1ProjectSystem/Group_1ProjectSystem.csproj" />
+</Solution>
