@@ -1,0 +1,111 @@
+﻿@page "/esam/position-maintenance"
+@using Group_1ProjectSystem.BLL.esam
+@using Group_1ProjectSystem
+@inject PositionBLL PositionService
+@rendermode InteractiveServer
+
+<h3>Position Maintenance</h3>
+
+@if (!string.IsNullOrEmpty(msg))
+{
+    <div class="alert alert-info">@msg</div>
+}
+
+<EditForm Model="current" OnValidSubmit="HandleSave">
+    <DataAnnotationsValidator />
+    
+    <div class="mb-3">
+        <label>Job Description</label>
+        <InputText @bind-Value="current.Description" class="form-control" />
+        <ValidationMessage For="@(() => current.Description)" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <button type="button" class="btn btn-secondary" @onclick="Clear">Clear</button>
+</EditForm>
+
+<hr />
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in positions)
+        {
+            <tr>
+                <td>@p.PositionID</td>
+                <td>@p.Description</td>
+                <td>
+                    <button class="btn btn-sm btn-info" @onclick="() => OnEdit(p)">Edit</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => OnDelete(p.PositionID)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Position> positions = new();
+    private Position current = new();
+    private string msg;
+
+    protected override void OnInitialized()
+    {
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        positions = PositionService.ListPositions();
+    }
+
+    private void HandleSave()
+    {
+        try
+        {
+            PositionService.SavePosition(current);
+            msg = "Saved successfully.";
+            current = new();
+            Refresh();
+        }
+        catch (Exception ex)
+        {
+            msg = ex.GetBaseException().Message;
+        }
+    }
+
+    private void OnEdit(Position p)
+    {
+        current = new Position
+        {
+            PositionID = p.PositionID,
+            Description = p.Description
+        };
+        msg = $"Editing ID: {p.PositionID}";
+    }
+
+    private void OnDelete(int id)
+    {
+        try
+        {
+            PositionService.DeletePosition(id);
+            msg = "Deleted successfully.";
+            Refresh();
+        }
+        catch (Exception ex)
+        {
+            msg = ex.GetBaseException().Message;
+        }
+    }
+
+    private void Clear()
+    {
+        current = new();
+        msg = "";
+    }
+}

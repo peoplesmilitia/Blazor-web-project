@@ -1,0 +1,114 @@
+﻿@page "/ameer/programs"
+@rendermode InteractiveServer
+@using Group_1ProjectSystem.BLL.ameer
+@using Group_1ProjectSystem
+@inject ProgramService ProgramService
+
+<div class="container">
+    <h3>Program Management (Ameer)</h3>
+
+    @if (!string.IsNullOrEmpty(msg))
+    {
+        <div class="alert alert-info alert-dismissible fade show">
+            @msg
+            <button type="button" class="btn-close" @onclick="() => msg = null"></button>
+        </div>
+    }
+
+    <div class="card p-3 mb-4 shadow-sm border-primary">
+        <h4 class="text-primary">@(current.ProgramID == 0 ? "Add New" : "Edit") Program</h4>
+        <EditForm Model="current" OnValidSubmit="HandleSave">
+            <DataAnnotationsValidator />
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Program Name</label>
+                    <InputText class="form-control" @bind-Value="current.ProgramName" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">School Code</label>
+                    <InputText class="form-control" @bind-Value="current.SchoolCode" />
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">Save</button>
+                    <button type="button" class="btn btn-secondary" @onclick="Clear">Clear</button>
+                </div>
+            </div>
+        </EditForm>
+    </div>
+
+    @if (programs == null)
+    {
+        <div class="spinner-border text-primary" role="status"></div>
+    }
+    else
+    {
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Program Name</th>
+                    <th>School</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in programs)
+                {
+                    <tr>
+                        <td>@p.ProgramID</td>
+                        <td>@p.ProgramName</td>
+                        <td>@p.SchoolCode</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-warning" @onclick="() => OnEdit(p)">Edit</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => HandleDelete(p.ProgramID)">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@code {
+    private List<Program>? programs;
+    private Program current = new();
+    private string? msg;
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    private async Task Load() => programs = await ProgramService.GetAllProgramsAsync();
+
+    private async Task HandleSave()
+    {
+        try
+        {
+            if (current.ProgramID == 0)
+                await ProgramService.AddProgramAsync(current);
+            else
+                await ProgramService.UpdateProgramAsync(current);
+
+            msg = "Success.";
+            current = new();
+            await Load();
+        }
+        catch (Exception ex) { msg = ex.GetBaseException().Message; }
+    }
+
+    private void OnEdit(Program p)
+    {
+        current = new Program { ProgramID = p.ProgramID, ProgramName = p.ProgramName, SchoolCode = p.SchoolCode };
+    }
+
+    private async Task HandleDelete(int id)
+    {
+        try
+        {
+            await ProgramService.DeleteProgramAsync(id);
+            msg = "Deleted.";
+            await Load();
+        }
+        catch (Exception ex) { msg = ex.GetBaseException().Message; }
+    }
+
+    private void Clear() { current = new(); msg = null; }
+}

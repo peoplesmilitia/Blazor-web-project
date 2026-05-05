@@ -1,0 +1,92 @@
+﻿@*Aviral's Query page*@
+
+@page "/aviral/employee-query"
+@using Group_1ProjectSystem.BLL.aviral
+@using Group_1ProjectSystem
+@inject EmployeeService EmployeeServices
+@rendermode InteractiveServer
+
+<PageTitle>Employee Search</PageTitle>
+
+<h3>Employee Query</h3>
+
+@*Displays the "Search input" and any "action" buttons*@
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="input-group">
+            <span class="input-group-text">Search Name</span>
+            <input type="text" class="form-control" placeholder="First or Last Name" @bind="searchQuery" />
+            <button class="btn btn-primary" @onclick="FetchEmployees">Search</button>
+            <button class="btn btn-secondary" @onclick="ClearSearch">Clear</button>
+        </div>
+    </div>
+</div>
+
+@*This displays the info and sees if the query matches the one in the database*@
+@if (employees == null)
+{
+    <div class="alert alert-info">Enter a name and click search to view employees.</div>
+}
+else if (employees.Count == 0)
+{
+    <div class="alert alert-warning">No employees found matching "@searchQuery".</div>
+}
+else
+{
+    @*Table for the Query page*@
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Position ID</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var emp in employees)
+            {
+                <tr>
+                    <td>@emp.EmployeeID</td>
+                    <td>@emp.FirstName</td>
+                    <td>@emp.LastName</td>
+                    <td>@emp.PositionID</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    //Declaring variables
+    private string searchQuery = "";
+    
+    private List<Employee>? employees = null;
+
+    //Method to fetch the employees
+    private void FetchEmployees()
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(searchQuery))
+            {
+                employees = EmployeeServices.GetEmployees();
+            }
+            else
+            {
+                employees = EmployeeServices.GetEmployeesBySearch(searchQuery);
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error fetching employees: {ex.Message}");
+        }
+    }
+
+    // Method for clear search
+    private void ClearSearch()
+    {
+        searchQuery = "";
+        employees = null;
+    }
+}

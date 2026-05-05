@@ -1,0 +1,86 @@
+﻿@page "/ameer/query"
+
+@rendermode InteractiveServer
+
+@using Group_1ProjectSystem.BLL.ameer
+
+@using Group_1ProjectSystem
+
+@inject ProgramService ProgramService
+ 
+<div class="container">
+    <h3 class="mb-4">Program Search (Ameer)</h3>
+ 
+    <div class="card p-3 mb-4 bg-light shadow-sm">
+        <div class="row g-3">
+            <div class="col-md-9">
+                <input type="text" class="form-control" placeholder="Enter program name..."
+                       @bind="searchTerm" @bind:event="oninput" />
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100" @onclick="HandleSearch">Search</button>
+            </div>
+        </div>
+    </div>
+ 
+    @if (searchResults == null)
+
+    {
+        <div class="alert alert-info">Enter a program name above to search the database.</div>
+
+    }
+
+    else if (searchResults.Count == 0)
+
+    {
+        <div class="alert alert-warning">No programs found matching "@searchTerm".</div>
+
+    }
+
+    else
+
+    {
+        <table class="table table-hover border">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Program Name</th>
+                    <th>School Code</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                @foreach (var p in searchResults)
+
+                {
+                    <tr>
+                        <td>@p.ProgramID</td>
+                        <td>@p.ProgramName</td>
+                        <td>@p.SchoolCode</td>
+                    </tr>
+
+                }
+            </tbody>
+        </table>
+
+    }
+</div>
+ 
+@code {
+
+    private string searchTerm = "";
+
+    private List<Program>? searchResults;
+ 
+    private async Task HandleSearch()
+
+    {
+
+        var all = await ProgramService.GetAllProgramsAsync();
+
+        searchResults = all.Where(x => x.ProgramName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    }
+
+}
+ 

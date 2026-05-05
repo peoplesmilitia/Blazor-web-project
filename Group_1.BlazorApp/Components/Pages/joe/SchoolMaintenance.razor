@@ -1,0 +1,151 @@
+﻿@page "/joe/schools"
+@using Group_1ProjectSystem.BLL.joe
+@using Group_1ProjectSystem
+@inject SchoolService SchoolServices
+@rendermode InteractiveServer
+
+<h3>School Maintenance</h3>
+
+
+
+
+@*Alerts*@
+@*The @if is necessary since it tells Blazor to render it only if needed*@
+
+@if (!string.IsNullOrEmpty(SuccessMessage)) 
+{
+    <div class="alert alert-success">@SuccessMessage</div>
+
+}
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+    
+@*My Forms*@
+<EditForm Model = "currentSchool" OnValidSubmit="HandleSave">
+    <DataAnnotationsValidator/> @*this one thing helps in not writing if-else statements for every field requirement*@
+   
+    @* For School Code *@
+    <div class="mb-3">
+        <label>School Code:</label>
+        <InputText @bind-Value = "currentSchool.SchoolCode"
+                    class = "form-control"
+                    disabled = "@isUpdate" 
+                    MaxLength = "10" />
+    </div>
+
+    @* For School Name *@
+    <div class = "mb-3">
+        <label>School Name:</label>
+        <InputText @bind-Value = "currentSchool.SchoolName" class = "form-control" />
+    </div>
+
+    <button type ="submit" class=" btn btn-primary">
+        @(isUpdate ? "Update School" : "Add School")
+    </button>
+
+    @if (isUpdate)
+    {
+        <button type = "button" class="btn btn-secondary" @onclick = "ClearForm">Cancel</button>
+    }
+    </EditForm>
+
+
+@*My Tables*@
+
+<table class="table mt-4">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var school in schoolList)
+        {
+            <tr>
+                <td>@school.SchoolCode</td>
+                <td>@school.SchoolName</td>
+                <td>
+                    <button class="btn btn-info" @onclick="() => EditSchool(school)">Edit</button>
+                    <button class="btn btn-danger" @onclick="() => DeleteSchool(school)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+@*My Logic*@
+
+@code {
+    //this stores the data for the schools being added or edited
+    private School currentSchool = new();
+
+    //these stores the schools from the database 
+    private List<School> schoolList = new(); 
+
+    //this checks if you are adding a new school or UPDATING an existing one
+    private bool isUpdate = false; 
+
+    //for the good alert message
+    private string SuccessMessage = ""; 
+    //for the bad error message
+    private string ErrorMessage = "";
+    
+    protected override void OnInitialized() => LoadSchools();
+
+    private void LoadSchools()
+
+    {
+        try { schoolList = SchoolServices.GetSchools(); }
+        catch (Exception ex) { ErrorMessage = ex.Message; }
+
+    }
+
+    private void HandleSave()
+    {
+        try
+        {
+            SuccessMessage = ErrorMessage = "";
+            if (isUpdate)
+                SchoolServices.UpdateSchool(currentSchool);
+            else 
+                SchoolServices.AddSchool(currentSchool);
+            SuccessMessage = "School saved successfully!";
+
+            ClearForm();
+            LoadSchools();
+        }
+        catch (Exception ex) { ErrorMessage = "Save failed: " + ex.GetBaseException().Message; }
+    }
+
+    private void EditSchool(School school)
+    {
+        currentSchool = school;
+        isUpdate = true;
+    }
+
+    private void DeleteSchool(School item)
+    {
+        try
+        {
+            SchoolServices.DeleteSchool(item);
+            SuccessMessage = "School deleted.";
+            LoadSchools();
+        }
+        catch (Exception ex) { ErrorMessage = "Delete failed: " + ex.GetBaseException().Message; }
+    }
+
+    private void ClearForm()
+    {
+        currentSchool = new();
+        isUpdate = false;
+        SuccessMessage = ErrorMessage = "";
+    }
+
+}
+

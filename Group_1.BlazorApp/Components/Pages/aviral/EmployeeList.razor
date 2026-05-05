@@ -1,0 +1,187 @@
+﻿@*Aviral's CRUD page*@
+
+@page "/aviral/employees"
+@rendermode InteractiveServer
+@using Group_1ProjectSystem
+@using Group_1ProjectSystem.BLL.aviral
+@inject EmployeeService EmployeeService
+
+<h3>Aviral's Employee Management</h3>
+
+@*This displays an error if an "errorMessage" exists*@
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>Error:</strong> @errorMessage
+        <button type="button" class="btn-close" @onclick="() => errorMessage = null"></button>
+    </div>
+}
+
+<div class="card p-3 mb-4 shadow-sm border-success">
+    <h4 class="text-success">Add New Employee</h4>
+    <EditForm Model="newEmployee" OnValidSubmit="HandleAddEmployee">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">First Name</label>
+                <InputText class="form-control" @bind-Value="newEmployee.FirstName" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Last Name</label>
+                <InputText class="form-control" @bind-Value="newEmployee.LastName" />
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-success w-100">Add Employee</button>
+            </div>
+        </div>
+    </EditForm>
+</div>
+
+
+@*This handles the form for editting*@
+@if (selectedEmployee != null)
+{
+    <div class="card p-3 mb-4 shadow-sm border-info bg-light">
+        <h4 class="text-info">Edit Employee #@selectedEmployee.EmployeeID</h4>
+        <EditForm Model="selectedEmployee" OnValidSubmit="HandleUpdateEmployee">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">First Name</label>
+                    <InputText class="form-control" @bind-Value="selectedEmployee.FirstName" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Last Name</label>
+                    <InputText class="form-control" @bind-Value="selectedEmployee.LastName" />
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2 w-50">Save</button>
+                    <button type="button" class="btn btn-secondary w-50" @onclick="() => selectedEmployee = null">Cancel</button>
+                </div>
+            </div>
+        </EditForm>
+    </div>
+}
+
+@*Logic for displaying the table or give an error message*@
+@if (employees == null)
+{
+    <div class="spinner-border text-primary" role="status"></div>
+}
+else if (employees.Count == 0)
+{
+    <div class="alert alert-warning">No employees found matching "@searchQuery"</div>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var emp in employees)
+            {
+                <tr>
+                    <td>@emp.EmployeeID</td>
+                    <td>@emp.FirstName</td>
+                    <td>@emp.LastName</td>
+                    <td>
+                        <button class="btn btn-info btn-sm me-1" @onclick="() => SelectForEdit(emp)">Edit</button>
+                        <button class="btn btn-danger btn-sm" @onclick="() => HandleDelete(emp.EmployeeID)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    //Declaring Variables
+    private string? errorMessage;
+    private string searchQuery = "";
+    private List<Employee>? employees;
+
+    private Employee newEmployee = new Employee();
+    private Employee? selectedEmployee;
+
+    protected override void OnInitialized()
+    {
+        LoadEmployees();
+    }
+
+    //Method to load employees
+    private void LoadEmployees()
+    {
+        employees = EmployeeService.GetEmployees();
+    }
+
+    //Method to add employees
+    private void HandleAddEmployee()
+    {
+        try
+        {
+            errorMessage = null;
+            newEmployee.DateHired = DateTime.Now;
+            newEmployee.PositionID = 1;
+            newEmployee.ProgramID = 1;
+
+            EmployeeService.AddEmployee(newEmployee);
+
+            newEmployee = new Employee();
+            LoadEmployees();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.InnerException?.Message ?? ex.Message;
+        }
+    }
+
+    //Method to Select employees for editting
+    private void SelectForEdit(Employee emp)
+    {
+        selectedEmployee = emp;
+        errorMessage = null;
+    }
+
+    //Method to Handle updated employees
+    private void HandleUpdateEmployee()
+    {
+        try
+        {
+            errorMessage = null;
+            if (selectedEmployee != null)
+            {
+                EmployeeService.UpdateEmployee(selectedEmployee);
+                selectedEmployee = null; 
+                LoadEmployees();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.InnerException?.Message ?? ex.Message;
+        }
+    }
+    
+    //Method to delete employees
+    private void HandleDelete(int id)
+    {
+        try
+        {
+            errorMessage = null;
+            EmployeeService.DeleteEmployee(id);
+            LoadEmployees();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.InnerException?.Message ?? ex.Message;
+        }
+    }
+
+}

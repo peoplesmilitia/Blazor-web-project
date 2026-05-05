@@ -1,0 +1,105 @@
+﻿@page "/joe/dungeon-game"
+@rendermode InteractiveServer
+
+
+<PageTitle>Dungeon Crawl</PageTitle>
+
+<div class ="game-container" style = "text-align: center; font-family: 'Segoe UI',Geneva,Tahoma, sans-serif;">
+<h1>Dungeon Crawl!</h1>
+<h2>(see how far you can go without losing)</h2>
+
+@*Combat Resolution*@
+@if (monsterHealth > 0 && playerHealth > 0)
+    {
+        <div class="stats">
+            <p><strong>Your Health:</strong> @playerHealth</p>
+            <p><strong>Monster Health:</strong> @monsterHealth</p>
+        </div>
+
+        <div class="action-zone">
+            <button class="btn btn-primary btn-lg" @onclick="RollDice">Roll Combat!</button>
+            <p style="margin-top: 10px;">@gameLog</p>
+        </div>
+    }
+    else if (monsterHealth <= 0)
+    {
+        <h2 style="color: green;">Victory! The monster is slain.</h2>
+        <h3 style="color: green;">You have defeated @monstersDefeated so far...</h3>
+        <button class="btn btn-success" @onclick="ResetGame">Delve Deeper</button>
+    }
+    else
+    {
+        <h2 style="color: red;">You have been defeated...</h2>
+        <h3 style="color: red;">You have slain @monstersDefeated monsters this crawl.</h3>
+        <button class="btn btn-danger" @onclick="ResetGame">Retry the Dungeon Crawl</button>
+    }
+</div>
+
+@code {
+    //fields for the player
+    private int playerHealth = 100;
+    private int playerThreat = 1;
+    private int monstersDefeated = 0;
+
+    //fields for the monsters
+    private int monsterHealth = 50;
+
+    private string gameLog = "Roll the dice to start the battle!";
+
+    //this is the randomizer for the dice (random randint from Python)
+    private Random rng = new Random();
+
+    //Combat logic via d20 (moved dice rolls here)
+    private void RollDice()
+    {
+        int playerRoll = rng.Next(1, 21); 
+        int monsterRoll = rng.Next(1, 21);
+
+        if (playerRoll > monsterRoll)
+        {
+            int damage = ((playerRoll + monstersDefeated) * playerThreat) - monsterRoll;
+            monsterHealth -= damage;
+            gameLog = $"You rolled a {playerRoll} vs {monsterRoll}. You dealt {damage} damage!";
+        }
+        else if (monsterRoll > playerRoll)
+        {
+            int damage = monsterRoll - playerRoll;
+            playerHealth -= damage;
+            gameLog = $"Monster rolled a {monsterRoll} vs {playerRoll}. You took {damage} damage!";
+        }
+        else
+        {
+            gameLog = "Draw! You're both an equal match this time.";
+        }
+        
+        //moved this so the monstersDefeated can get updated before clicking the Delve Deeper button
+        if (monsterHealth <= 0)
+        {
+            monstersDefeated++;
+        }
+    }
+
+    //combined the Game Over and Continue state in an if-else method
+    private void ResetGame()
+    {
+        //upon game restart
+        if (playerHealth <= 0)
+        {
+            playerHealth = 100;
+            playerThreat = 1;
+            monstersDefeated = 0;
+            monsterHealth = 50;
+            gameLog = "A new crawl begins.";
+        }
+
+        //this continues the game with some additions
+        else
+        {
+            playerThreat++;
+            monsterHealth = 50 + (playerThreat * 2);
+            gameLog = "The dungeon grows wary of your presence; a new monster approaches to stop you!";
+        }
+    }
+    
+}
+

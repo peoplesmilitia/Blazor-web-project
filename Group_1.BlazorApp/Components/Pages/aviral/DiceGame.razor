@@ -1,0 +1,83 @@
+﻿@*Aviral's Interactive Page*@
+
+@page "/aviral/dice-game"
+@rendermode InteractiveServer
+
+<PageTitle>Staff Break Room - Dice Game</PageTitle>
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">
+            <h3 class="mb-0"><i class="bi bi-dice-5"></i> Employee Team-Building: Dice Roller</h3>
+        </div>
+        <div class="card-body text-center">
+            <p class="text-muted">Roll the dice to settle office debates or pick a lunch spot!</p>
+
+            @*Display area*@
+            <div class="display-1 my-4">
+                @if (currentRoll == 0)
+                {
+                    <span class="text-secondary"><i class="bi bi-question-square"></i></span>
+                }
+                else
+                {
+                    <span class="text-primary font-monospace">@currentRoll</span>
+                }
+            </div>
+
+            @*Interaction area*@
+            <div class="mb-4">
+                <button class="btn btn-lg btn-success px-5" @onclick="RollDice">
+                    <i class="bi bi-play-fill"></i> Roll Dice
+                </button>
+                <button class="btn btn-lg btn-outline-danger ms-2" @onclick="ResetGame">
+                    Reset
+                </button>
+            </div>
+
+
+            @*History List*@
+            @if (rollHistory.Any())
+            {
+                <div class="mt-4 text-start">
+                    <h5><i class="bi bi-clock-history"></i> Roll History (Last 5)</h5>
+                    <ul class="list-group">
+                        @foreach (var roll in rollHistory.Take(5))
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Roll Result
+                                <span class="badge bg-primary rounded-pill">@roll</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+        <div class="card-footer text-muted small">
+            Owner: Aviral Singh Chhachhiya | Interactive UI Requirement
+        </div>
+    </div>
+</div>
+
+@code {
+
+    // Declaring variables
+    private int currentRoll = 0;
+    private List<int> rollHistory = new();
+    private Random rng = new();
+
+    // Method for rolling the dice and updating the current roll and history
+    private void RollDice()
+    {
+        currentRoll = rng.Next(1, 7);
+        
+        rollHistory.Insert(0, currentRoll);
+    }
+
+    // Method to reset the game by clearing the current roll and history
+    private void ResetGame()
+    {
+        currentRoll = 0;
+        rollHistory.Clear();
+    }
+}

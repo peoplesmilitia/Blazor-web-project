@@ -1,0 +1,69 @@
+﻿@page "/ameer/calculator"
+@rendermode InteractiveServer
+ 
+<PageTitle>Tuition Calculator</PageTitle>
+ 
+<div class="container mt-4">
+<div class="card shadow-sm border-primary" style="max-width: 500px; margin: auto;">
+<div class="card-header bg-primary text-white">
+<h3 class="mb-0">Tuition & Fees Estimator</h3>
+</div>
+<div class="card-body">
+<p class="text-muted small">Requirement 4.3: Interactive UI (Ameer)</p>
+ 
+            <div class="mb-3">
+<label class="form-label fw-bold">Number of Credits</label>
+<input type="number" class="form-control" @bind="credits" @bind:event="oninput" />
+</div>
+ 
+            <div class="mb-3">
+<label class="form-label fw-bold">Student Type</label>
+<select class="form-select" @bind="costPerCredit">
+<option value="150">Domestic ($150/credit)</option>
+<option value="450">International ($450/credit)</option>
+</select>
+</div>
+ 
+            <div class="form-check mb-3">
+<input class="form-check-input" type="checkbox" @bind="includeLabFees" id="labFees">
+<label class="form-check-label" for="labFees">Include Lab Fees ($100)</label>
+</div>
+ 
+            <div class="d-grid gap-2">
+<button class="btn btn-primary fw-bold" @onclick="CalculateTotal">Calculate Tuition</button>
+<button class="btn btn-outline-secondary btn-sm" @onclick="Reset">Clear</button>
+</div>
+ 
+            @if (showResult)
+            {
+<div class="mt-4 p-3 bg-light rounded border border-primary">
+<h5 class="text-dark border-bottom pb-2">Estimated Total</h5>
+<div class="d-flex justify-content-between fw-bold fs-4">
+<span>Total Cost:</span>
+<span class="text-primary">@totalCost.ToString("C")</span>
+</div>
+</div>
+            }
+</div>
+</div>
+</div>
+ 
+@code {
+    private int credits = 3;
+    private double costPerCredit = 150;
+    private bool includeLabFees = false;
+    private double totalCost;
+    private bool showResult = false;
+ 
+    private void CalculateTotal()
+    {
+        totalCost = (credits * costPerCredit) + (includeLabFees ? 100 : 0);
+        showResult = true;
+    }
+ 
+    private void Reset()
+    {
+        credits = 0;
+        showResult = false;
+    }
+}

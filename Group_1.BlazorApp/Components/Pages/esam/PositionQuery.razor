@@ -1,0 +1,62 @@
+﻿@page "/esam/query"
+@rendermode InteractiveServer
+@using Group_1ProjectSystem.BLL.esam
+@using Group_1ProjectSystem;
+@inject PositionBLL PositionService
+
+<div class="container">
+    <h3 class="mb-4">Position Search</h3>
+
+    <div class="card p-3 mb-4 bg-light">
+        <div class="row g-3">
+            <div class="col-md-9">
+                <input type="text" class="form-control" placeholder="Enter position title (e.g. Instructor)..."
+                       @bind="searchName" @bind:event="oninput" />
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100" @onclick="HandleSearch">Search Positions</button>
+            </div>
+        </div>
+    </div>
+
+    @if (results == null)
+    {
+        <div class="alert alert-secondary">Enter a keyword above to search the database.</div>
+    }
+    else if (results.Count == 0)
+    {
+        <div class="alert alert-warning">No positions found matching "@searchName".</div>
+    }
+    else
+    {
+        <table class="table table-striped border">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Job Title / Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pos in results)
+                {
+                    <tr>
+                        <td>@pos.PositionID</td>
+                        <td>@pos.Description</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@code {
+    private string searchName = "";
+    private List<Position>? results;
+
+    private void HandleSearch()
+    {
+        // Calls the BLL to run the query
+        var all = PositionService.ListPositions();
+        results = all.Where(x => x.Description.Contains(searchName, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+}

@@ -1,0 +1,79 @@
+﻿@page "/esam/calculator"
+@rendermode InteractiveServer
+
+<PageTitle>Salary Calculator</PageTitle>
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-info" style="max-width: 500px; margin: auto;">
+        <div class="card-header bg-info text-white">
+            <h3 class="mb-0">Salary & Tax Calculator</h3>
+        </div>
+        <div class="card-body">
+            <p class="text-muted small">Requirement 4.3: Interactive UI Demo</p>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Annual Gross Salary ($)</label>
+                <input type="number" class="form-control" @bind="grossSalary" @bind:event="oninput" placeholder="e.g. 60000" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Tax Bracket</label>
+                <select class="form-select" @bind="taxRate">
+                    <option value="0.15">15% (Standard)</option>
+                    <option value="0.25">25% (Professional)</option>
+                    <option value="0.35">35% (Executive)</option>
+                </select>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button class="btn btn-info text-white fw-bold" @onclick="CalculateNetPay">Calculate Results</button>
+                <button class="btn btn-outline-secondary btn-sm" @onclick="Reset">Reset</button>
+            </div>
+
+            @if (showResults)
+            {
+                <div class="mt-4 p-3 bg-light rounded border">
+                    <h5 class="text-primary border-bottom pb-2">Breakdown</h5>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Total Tax:</span>
+                        <span class="text-danger">-@taxAmount.ToString("C")</span>
+                    </div>
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+                        <span>Net Annual:</span>
+                        <span class="text-success">@netSalary.ToString("C")</span>
+                    </div>
+                    <hr />
+                    <div class="text-center">
+                        <span class="badge bg-primary">Monthly Take-Home: @((netSalary / 12).ToString("C"))</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    
+    private double grossSalary;
+    private double taxRate = 0.15;
+    private double taxAmount;
+    private double netSalary;
+    private bool showResults = false;
+
+   
+    private void CalculateNetPay()
+    {
+        if (grossSalary > 0)
+        {
+            taxAmount = grossSalary * taxRate;
+            netSalary = grossSalary - taxAmount;
+            showResults = true;
+        }
+    }
+
+    private void Reset()
+    {
+        grossSalary = 0;
+        showResults = false;
+    }
+}

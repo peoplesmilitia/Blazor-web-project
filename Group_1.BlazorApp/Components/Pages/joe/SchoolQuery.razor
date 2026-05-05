@@ -1,0 +1,65 @@
+﻿@page "/joe/schools-query"
+@using Group_1ProjectSystem.BLL.joe
+@using Group_1ProjectSystem
+@inject SchoolService SchoolServices
+@rendermode InteractiveServer
+
+<h3>School Query</h3>
+
+@* For searching (searchQuery MUST be a string!!!) *@
+  <div class="input-group mb-3">
+    <input type= "text" 
+        class="form-control" 
+        @bind = "searchQuery" 
+        placeholder="Enter School Code: "/>
+    <button class = "btn btn-primary" @onclick= "HandleSearch">Search </button>
+  </div>  
+
+
+@*My search results table*@
+
+@if (searchResults != null)
+{
+        <table class="table mt-4">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var school in searchResults)
+                {
+                    <tr>
+                        <td>@school.SchoolCode</td>
+                        <td>@school.SchoolName</td> 
+                    </tr>
+                }
+            </tbody>
+        </table>
+}
+
+
+@*The Logic*@
+@code {
+
+    //for searching
+    private string searchQuery = "";
+
+    //these lists the school results from the database
+    //added = new() so it initializies to an empty list to prevent "Null Reference" errors in the HTML
+    private List<School> searchResults = new();
+
+    private async Task HandleSearch()
+    {
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            searchResults = await SchoolServices.GetSchoolsbyQueryAsync(searchQuery);
+        }
+        else
+        {
+            searchResults.Clear();
+        }
+    }
+
+}
